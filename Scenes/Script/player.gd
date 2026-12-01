@@ -40,6 +40,11 @@ func _ready():
 	footprint_container = Node2D.new()
 	footprint_container.name = "FootprintContainer"
 	get_tree().current_scene.add_child.call_deferred(footprint_container)
+	await get_tree().process_frame
+	var drawer := get_tree().get_first_node_in_group("spell_input") as VisualMouseMovement
+	print("drawer found: ", drawer)
+	if drawer:
+		drawer.spell_cast.connect(_on_spell_cast)
 
 func update_coyote_time(delta: float) -> void:
 	if is_on_floor():
@@ -166,3 +171,18 @@ func clean_old_footprints():
 	if footprint_container.get_child_count() > max_footprints:
 		var oldest = footprint_container.get_children()[0]
 		oldest.queue_free()
+		
+func _on_spell_cast(spell: VisualMouseMovement.Spell) -> void:
+	print("player got spell: ", spell)
+	match spell:
+		VisualMouseMovement.Spell.FIRE:
+			shoot_fireball()
+			
+func shoot_fireball() -> void:
+	var projectile := fireball_scene.instantiate() as Fireball
+	if $AnimatedSprite2D.flip_h:
+		projectile.global_position = fireball_spawn_left.global_position
+		projectile.direction_modifier = -1
+	else:
+		projectile.global_position = fireball_spawn_right.global_position
+	get_tree().current_scene.add_child(projectile)
