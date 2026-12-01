@@ -42,8 +42,16 @@ var color := unknownColor
 var shape := Shape.UNKNOWN
 var center: Vector2
 
+signal spell_cast(spell: Spell)
+
+
+func castSpell(s: Spell) -> void:
+	print("castSpell: ", s, " connections: ", spell_cast.get_connections().size())
+	if s != Spell.UNKNOWN:
+		spell_cast.emit(s)
 
 func _ready() -> void:
+	add_to_group("spell_input")
 	drawingTimer.wait_time = 0.3
 	drawingTimer.one_shot = true
 	add_child(drawingTimer)
@@ -122,10 +130,6 @@ func _draw() -> void:
 			color,
 			dot_size
 		)
-
-
-func castSpell(s: Spell) -> void:
-	print(s)
 
 
 ## Evenly spaces the stroke into n points so mouse speed and jitter don't matter.
