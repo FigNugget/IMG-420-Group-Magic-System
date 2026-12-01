@@ -1,7 +1,7 @@
 class_name VisualMouseMovement
 extends Panel
 
-## Radius of each dot, in pixels.
+## Thickness of the drawn line, in pixels.
 @export var dot_size := 3.0
 
 @export_group("Colors")
@@ -12,6 +12,20 @@ extends Panel
 @export var earthColor := Color.SADDLE_BROWN
 @export var unknownColor := Color.DIM_GRAY
 
+@export_group("Recognition tolerances")
+## Circularity at or above this = circle. Lower = easier circle, harder square.
+@export var circleMinCircularity := 0.80
+## Circularity below this = triangle. Higher = easier triangle, harder square.
+@export var triangleMaxCircularity := 0.60
+## Lower = easier spiral (number of full turns needed).
+@export var spiralMinTurns := 1.1
+## Lower = easier spiral (how much the radius must grow or shrink).
+@export var spiralMinRadiusChange := 1.35
+## Higher = easier to count a stroke as closed.
+@export var closedThreshold := 0.4
+## Set to false to silence the debug print after each stroke.
+@export var debugPrint := true
+
 enum State {DRAWING, NOT_DRAWING}
 @export var mouseState = State.NOT_DRAWING
 
@@ -21,26 +35,22 @@ var spell: Spell
 var simplifiedPoints: Array[Vector2] = []
 
 var drawingPoints: Array[Vector2] = []
-@export_range(0.01, 0.3, 0.01) var rdpEpsilon := 0.07
-var circleEpsilon := 0.2
-var squareEpsilon := 0.5
+
+var drawingTimer := Timer.new()
+
+var color := unknownColor
+var shape := Shape.UNKNOWN
+var center: Vector2
 
 
-@export var spiralTolerance:=0.5
-
-var drawingTimer:= Timer.new()
-
-func _ready()->void:
+func _ready() -> void:
 	drawingTimer.wait_time = 0.3
 	drawingTimer.one_shot = true
 	add_child(drawingTimer)
 	drawingTimer.timeout.connect(resetDrawing)
 
 
-var color:= unknownColor
-var shape:=Shape.UNKNOWN
-var center:Vector2
-func _gui_input(event):
+func _gui_input(event) -> void:
 	# Check for left mouse button press
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -48,7 +58,6 @@ func _gui_input(event):
 				# Start drawing
 				color = unknownColor
 				mouseState = State.DRAWING
-				# Record starting position
 				drawingTimer.stop()
 				drawingPoints.clear()
 				drawingPoints.append(event.position)
@@ -62,16 +71,16 @@ func _gui_input(event):
 					color = getColor(shape)
 					drawingTimer.start()
 					castSpell(spell)
-					# Reset drawing
 					queue_redraw()
 	# Check if mouse is moving
 	if event is InputEventMouseMotion:
-
 		if mouseState == State.DRAWING:
 			drawingPoints.append(event.position)
 			queue_redraw()
-func getColor(shape)->Color:
-	match shape:
+
+
+func getColor(s) -> Color:
+	match s:
 		Shape.TRIANGLE:
 			return fireColor
 		Shape.CIRCLE:
@@ -82,8 +91,10 @@ func getColor(shape)->Color:
 			return earthColor
 		_:
 			return unknownColor
-func getSpell(shape)->Spell:
-	match shape:
+
+
+func getSpell(s) -> Spell:
+	match s:
 		Shape.TRIANGLE:
 			return Spell.FIRE
 		Shape.CIRCLE:
@@ -94,215 +105,127 @@ func getSpell(shape)->Spell:
 			return Spell.EARTH
 		_:
 			return Spell.UNKNOWN
+
+
 func resetDrawing() -> void:
 	drawingPoints.clear()
 	queue_redraw()
-	
+
+
 func _draw() -> void:
-	if drawingPoints.size()<2:
+	if drawingPoints.size() < 2:
 		return
-	for i in range(drawingPoints.size()-1):
+	for i in range(drawingPoints.size() - 1):
 		draw_line(
 			drawingPoints[i],
-			drawingPoints[i+1],
+			drawingPoints[i + 1],
 			color,
 			dot_size
 		)
 
-func castSpell(spell:Spell):
-	print(spell)
-	pass
-	
-func recognizeShape(points:Array[Vector2])->Shape:
-	print("Original points: ", points.size())
-	print("Point count: ", points.size())
-	if points.size() < 3:
+
+func castSpell(s: Spell) -> void:
+	print(s)
+
+
+## Evenly spaces the stroke into n points so mouse speed and jitter don't matter.
+func resample(points: Array[Vector2], n: int) -> Array[Vector2]:
+	var total := 0.0
+	for i in range(points.size() - 1):
+		total += points[i].distance_to(points[i + 1])
+	if total <= 0.0:
+		return points
+	var interval := total / (n - 1)
+	var out: Array[Vector2] = [points[0]]
+	var acc := 0.0
+	var prev := points[0]
+	var i := 1
+	while i < points.size():
+		var cur := points[i]
+		var d := prev.distance_to(cur)
+		if d > 0.0 and acc + d >= interval:
+			var q := prev.lerp(cur, (interval - acc) / d)
+			out.append(q)
+			prev = q
+			acc = 0.0
+		else:
+			acc += d
+			prev = cur
+			i += 1
+	while out.size() < n:
+		out.append(points[points.size() - 1])
+	return out
+
+
+func recognizeShape(points: Array[Vector2]) -> Shape:
+	if points.size() < 5:
 		return Shape.UNKNOWN
-		
-	var bounds:= Rect2(points[0], Vector2.ZERO)
+
+	var bounds := Rect2(points[0], Vector2.ZERO)
 	for p in points:
 		bounds = bounds.expand(p)
-	var extent:= maxf(bounds.size.x, bounds.size.y)
+	var extent := maxf(bounds.size.x, bounds.size.y)
 	if extent < 20.0:
 		return Shape.UNKNOWN
-	var closed:= points[0].distance_to(points[-1])<extent*0.25
-	simplifiedPoints = RDP(points, extent*rdpEpsilon)
-	if closed:
-		simplifiedPoints = prunePolygon(simplifiedPoints)
-	# Get center of drawing
-	center = bounds.get_center()
-	
-		# delete after
-	print("Simplified points: ", simplifiedPoints.size())
-	print("Center: ", center)
-	var spiralBool = isSpiral(points,center)
-	var triangleBool = true if closed and isTriangle(simplifiedPoints) else false
-	var squareBool = true if closed and isSquare(simplifiedPoints) else false
-	var circleBool = true if closed and isCircle(points,center) else false
-	
-	
-	
-	
-	print("Circle: ", circleBool)
-	print("Spiral: ", spiralBool)
-	
-	print("Triangle: ", triangleBool)
-	print("Square: ", squareBool)
-	
 
-	# Check for spiral
-	if spiralBool:
+	var pts := resample(points, 64)
+	var closed := pts[0].distance_to(pts[pts.size() - 1]) < extent * closedThreshold
+	simplifiedPoints = pts
+
+	# centroid
+	var c := Vector2.ZERO
+	for p in pts:
+		c += p
+	c /= pts.size()
+	center = c
+
+	# radius spread (10th vs 90th percentile, ignores outliers)
+	var radii: Array[float] = []
+	for p in pts:
+		radii.append(p.distance_to(c))
+	var sortedRadii := radii.duplicate()
+	sortedRadii.sort()
+	var lowR: float = sortedRadii[int(sortedRadii.size() * 0.1)]
+	var highR: float = sortedRadii[int(sortedRadii.size() * 0.9)]
+	var ratio: float = highR / maxf(lowR, 1.0)
+
+	# total rotation around centroid
+	var totalRotation := 0.0
+	for i in range(pts.size() - 1):
+		totalRotation += wrapf((pts[i + 1] - c).angle() - (pts[i] - c).angle(), -PI, PI)
+	var turns: float = abs(totalRotation) / TAU
+
+	# circularity: circle ~0.9+, square ~0.8, triangle ~0.6
+	var area := 0.0
+	var perimeter := 0.0
+	for i in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		area += a.cross(b)
+		perimeter += a.distance_to(b)
+	area = abs(area) * 0.5
+	var circularity: float = 4.0 * PI * area / maxf(perimeter * perimeter, 1.0)
+
+	var startR := maxf(radii[0], 1.0)
+	var radiusChange: float = radii[radii.size() - 1] / startR
+	radiusChange = maxf(radiusChange, 1.0 / maxf(radiusChange, 0.0001))
+
+	if debugPrint:
+		print("closed=", closed, " turns=", snappedf(turns, 0.01), " ratio=", snappedf(ratio, 0.01),
+			" circ=", snappedf(circularity, 0.01), " radiusChange=", snappedf(radiusChange, 0.01))
+
+	# spiral: multiple turns AND the radius clearly grows or shrinks
+	if turns >= spiralMinTurns and radiusChange >= spiralMinRadiusChange:
 		return Shape.SPIRAL
 
-	# Check for triangle
-	if triangleBool:
-		return Shape.TRIANGLE
+	if not closed:
+		return Shape.UNKNOWN
 
-	# Check for square
-	if squareBool:
-		return Shape.SQUARE
-		# Check for circle
-	if circleBool:
+	# Circularity alone separates the shapes (ideal values):
+	# circle ~1.0, square ~0.785, triangle ~0.60. Slightly squashed ovals
+	# still score high, so wobbly circles stay circles.
+	if circularity >= circleMinCircularity:
 		return Shape.CIRCLE
-		
-
-	return Shape.UNKNOWN
-	
-func prunePolygon(pts:Array[Vector2],minTurn:=deg_to_rad(35.0))->Array[Vector2]:
-	var out := pts.duplicate()
-	# drop duplicated closing point
-	if out.size()> 3 and out[0].distance_to(out[-1])<1.0:
-		out.remove_at(out.size()-1)
-	var changed := true
-	while changed and out.size()>3:
-		changed = false
-		for i in out.size():
-			var prev: Vector2 = out[(i-1+out.size())%out.size()]
-			var next :Vector2= out[(i + 1) % out.size()]
-			var a :Vector2= (out[i] - prev).normalized()
-			var b :Vector2= (next - out[i]).normalized()
-			if abs(a.angle_to(b)) < minTurn:
-				out.remove_at(i)
-				changed = true
-				break
-	return out
-	
-
-func isCircle(points:Array[Vector2], center:Vector2)->bool:
-	if points.size() < 3:
-		return false
-	var distances: Array[float] = []
-	for point in points:
-		distances.append(point.distance_to(center))
-	var avg = 0.0
-	for distance in distances:
-		avg += distance
-	avg /= distances.size()
-	for distance in distances:
-		if not is_finite(distance):
-			return false
-			# does not go based on pixels and rather by avg
-		if abs(distance - avg) > avg*circleEpsilon:
-			return false
-	return true
-func isSpiral(points:Array[Vector2], center:Vector2):
-	if points.size() < 3:
-		return false
-	var distances: Array[float] = []
-	for point in points:
-		distances.append(point.distance_to(center))
-		
-	var increasing = 0
-	var decreasing = 0
-
-	for i in range(distances.size()-1):
-		if distances[i+1]>distances[i]:
-			increasing+=1
-		elif distances[i+1]<distances[i]:
-			decreasing+=1
-	var needed:= (distances.size() - 1) * 0.7
-	if increasing < needed and decreasing < needed:
-		return false
-
-	var totalRotation = 0.0
-
-	for i in range(points.size()-1):
-		var angle1 = (points[i] - center).angle()
-		var angle2 = (points[i+1] - center).angle()
-
-		totalRotation += wrapf(angle2-angle1, -PI, PI)
-	if abs(totalRotation) < TAU:
-		return false
-	var distanceChange: Array[float] = []
-	for i in range (distances.size()-1):
-		distanceChange.append(abs(distances[i+1]-distances[i]))
-	var avg = 0.0
-	for singleDistanceChange in distanceChange:
-		avg += singleDistanceChange
-	avg /= distanceChange.size()
-	for singleDistanceChange in distanceChange:
-		if abs(singleDistanceChange - avg) > avg * spiralTolerance:
-			return false
-	return true
-func isTriangle(points:Array[Vector2]) -> bool:
-	return points.size() == 3
-func isSquare(points:Array[Vector2]):
-	if points.size() != 4:
-		return false
-	for i in range(4):
-		var side1 = points[(i+1)%4] - points[i]
-		var side2 = points[(i+2)%4] - points[(i+1)%4]
-		var length1 = side1.length()
-		var length2 = side2.length()
-		if abs(length1-length2) > maxf(length1,length2)* squareEpsilon:
-			return false
-		if abs(side1.normalized().dot(side2.normalized()))>0.2:
-			return false
-	return true
-func RDP(points:Array[Vector2],epsilon:float)->Array[Vector2]:
-	# if theres two or less points
-	if points.size() <= 2:
-		# return points
-		return points
-	# find the point w the greatest perpendicular distance
-		# max dis
-	var maxDistance = 0
-		# intex
-	var maxIndex = 0
-	var firstPoint = points[0]
-	var lastPoint = points[points.size()-1]
-	var line = lastPoint - firstPoint
-	if line.length_squared() == 0:
-		return [firstPoint, lastPoint]
-	# for loop to find max distance
-	for i in range(1,points.size()-1):
-		var curPoint = points[i]
-		
-		# calculate perp distance
-		
-		var offset = curPoint - firstPoint
-		var curDistance = abs(line.cross(offset))/line.length()
-		
-		# if hypo is > than max then replace
-		if curDistance > maxDistance:
-			maxDistance = curDistance
-			maxIndex = i
-		
-	# check if max dist is within epsilon
-	if maxDistance <= epsilon:
-		return[firstPoint,lastPoint]
-	# split graph and recersive
-	var leftArr: Array[Vector2] = []
-	var rightArr: Array[Vector2] = []
-	for i in range(maxIndex + 1):
-		leftArr.append(points[i])
-
-	for i in range(maxIndex, points.size()):
-		rightArr.append(points[i])
-
-	var result: Array[Vector2] = RDP(leftArr,epsilon)
-	var rightResult: Array[Vector2] = RDP(rightArr,epsilon)
-
-	for i in range(1, rightResult.size()):
-		result.append(rightResult[i])
-	return result
+	if circularity < triangleMaxCircularity:
+		return Shape.TRIANGLE
+	return Shape.SQUARE
