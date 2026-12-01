@@ -2,8 +2,10 @@
 
 [ext_resource type="Script" uid="uid://d3hru0pc2e4a" path="res://Scenes/Script/main_level.gd" id="1_bvo12"]
 [ext_resource type="Texture2D" uid="uid://26wdxaiuc2f7" path="res://Assets/Art/BG_04.png" id="2_vkpeg"]
+[ext_resource type="Texture2D" uid="uid://0x4gbjg4ddsm" path="res://Assets/Art/Book/RADL_Book_cropped.png" id="5_1giod"]
 [ext_resource type="PackedScene" uid="uid://dvxcx81uqv5fe" path="res://Scenes/UI/coin_ui.tscn" id="7_7rary"]
 [ext_resource type="PackedScene" uid="uid://blbvqvwu7i8x0" path="res://Scenes/Characters/player_char.tscn" id="7_74wln"]
+[ext_resource type="Script" uid="uid://c1hl2dr8e1w3h" path="res://Scenes/Level/canvas_layer.gd" id="8_bvo12"]
 [ext_resource type="PackedScene" uid="uid://bb8v4fii6de45" path="res://Scenes/Characters/fireball.tscn" id="8_kh5xa"]
 [ext_resource type="PackedScene" uid="uid://cdlfggytovudj" path="res://Scenes/UI/health_ui.tscn" id="8_s3phw"]
 [ext_resource type="PackedScene" uid="uid://dwndkuxpyabcw" path="res://Scenes/Level/MouseFeature.tscn" id="9_2ye4d"]
@@ -28,12 +30,6 @@ z_index = 1
 position = Vector2(628, 628)
 shape = SubResource("RectangleShape2D_17jnq")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2102671695]
-
-[node name="CoinUI" parent="CanvasLayer" unique_id=1923704794 instance=ExtResource("7_7rary")]
-
-[node name="HealthUI" parent="CanvasLayer" unique_id=385231568 instance=ExtResource("8_s3phw")]
-
 [node name="Mob" parent="." unique_id=450592903 instance=ExtResource("9_8bj3x")]
 position = Vector2(670, 557)
 scale = Vector2(2, 2)
@@ -53,4 +49,24 @@ position = Vector2(126, 554)
 
 [node name="MouseFeature" parent="." unique_id=1213941087 instance=ExtResource("9_2ye4d")]
 
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2102671695]
+script = ExtResource("8_bvo12")
+
+[node name="CoinUI" parent="CanvasLayer" unique_id=1923704794 instance=ExtResource("7_7rary")]
+
+[node name="HealthUI" parent="CanvasLayer" unique_id=385231568 instance=ExtResource("8_s3phw")]
+
+[node name="Button" type="Button" parent="CanvasLayer" unique_id=1542461702]
+top_level = true
+z_index = 1
+offset_left = 1085.0
+offset_top = 558.0
+offset_right = 1178.0
+offset_bottom = 694.0
+scale = Vector2(0.6039956, 0.57814157)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_color = Color(0.7666196, 0.76661956, 0.76661956, 1)
+icon = ExtResource("5_1giod")
+
 [connection signal="body_entered" from="Fireball" to="Mob" method="_on_fireball_body_entered"]
+[connection signal="pressed" from="CanvasLayer/Button" to="CanvasLayer" method="_on_button_pressed"]
