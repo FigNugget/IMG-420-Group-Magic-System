@@ -18,3 +18,21 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_5udoj")
+
+[node name="SpellSetButton" type="Button" parent="MouseTracer/VisualMouseMovement" unique_id=1554094343]
+layout_mode = 1
+offset_left = 55.0
+offset_top = 55.0
+offset_right = 139.0
+offset_bottom = 139.0
+toggle_mode = true
+expand_icon = true
+
+[node name="Label" type="Label" parent="MouseTracer/VisualMouseMovement" unique_id=352028194]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 145.0
+offset_right = 229.0
+offset_bottom = 231.0
+scale = Vector2(0.75, 0.75)
+text = "Use Buttons 1 and 2 to cast"
