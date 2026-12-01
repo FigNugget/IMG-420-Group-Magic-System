@@ -11,26 +11,6 @@
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1584227076]
 texture = ExtResource("1_eej78")
 
-[node name="Tile000" type="Sprite2D" parent="." unique_id=1320991457]
-position = Vector2(-56, -30)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_hhvbt")
-
-[node name="Tile007" type="Sprite2D" parent="." unique_id=831058614]
-position = Vector2(18, -30)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("3_2aetk")
-
-[node name="Tile009" type="Sprite2D" parent="." unique_id=909775331]
-position = Vector2(18, 11)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("4_wbx81")
-
-[node name="Tile002" type="Sprite2D" parent="." unique_id=1909789945]
-position = Vector2(-56, 12)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("5_x8feo")
-
 [node name="Hand Magic" type="Label" parent="." unique_id=821696163]
 offset_left = -64.0
 offset_top = -53.999996
@@ -40,7 +20,25 @@ scale = Vector2(0.3720204, 0.39954188)
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Hand Magic"
 
-[node name="Hand Magic2" type="Label" parent="." unique_id=365626979]
+[node name="Equip" type="Label" parent="." unique_id=1385033634]
+offset_left = -64.0
+offset_top = -45.0
+offset_right = 78.0
+offset_bottom = -22.0
+scale = Vector2(0.29862264, 0.33353022)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Toggle on Top Left"
+
+[node name="Equip2" type="Label" parent="." unique_id=595613968]
+offset_left = 11.0
+offset_top = -45.0
+offset_right = 153.0
+offset_bottom = -22.0
+scale = Vector2(0.29862264, 0.33353022)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Toggle on Top Left"
+
+[node name="Staff Magic" type="Label" parent="." unique_id=365626979]
 offset_left = 11.0
 offset_top = -54.0
 offset_right = 102.0
@@ -48,3 +46,80 @@ offset_bottom = -31.0
 scale = Vector2(0.3720204, 0.39954188)
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Staff Magic"
+
+[node name="Fire" type="Node2D" parent="." unique_id=706876721]
+position = Vector2(-1, 8)
+
+[node name="Description" type="Label" parent="Fire" unique_id=1740252616]
+offset_left = -46.999996
+offset_top = -39.0
+offset_right = 95.0
+offset_bottom = 36.0
+scale = Vector2(0.29862264, 0.33353022)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Shoots a fireball
+- press 1
+- draw a triangle"
+
+[node name="Tile000" type="Sprite2D" parent="Fire" unique_id=1320991457]
+position = Vector2(-56, -28)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_hhvbt")
+
+[node name="Water" type="Node2D" parent="." unique_id=536780390]
+position = Vector2(-1, 43)
+
+[node name="Description" type="Label" parent="Water" unique_id=2052540145]
+offset_left = -46.999996
+offset_top = -39.0
+offset_right = 95.0
+offset_bottom = 36.0
+scale = Vector2(0.29862264, 0.33353022)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Shoots a waterball
+- press 2
+- draw a circle"
+
+[node name="Tile002" type="Sprite2D" parent="Water" unique_id=1909789945]
+position = Vector2(-56, -28)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("5_x8feo")
+
+[node name="Tornado" type="Node2D" parent="." unique_id=125623958]
+position = Vector2(71, 44)
+
+[node name="Description" type="Label" parent="Tornado" unique_id=1727638722]
+offset_left = -46.999996
+offset_top = -39.0
+offset_right = 95.0
+offset_bottom = 36.0
+scale = Vector2(0.29862264, 0.33353022)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Creates a tornado
+- press 2
+- draw a spiral"
+
+[node name="Tile009" type="Sprite2D" parent="Tornado" unique_id=909775331]
+position = Vector2(-56, -28)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_wbx81")
+
+[node name="Rock" type="Node2D" parent="." unique_id=742056331]
+position = Vector2(71, 8)
+
+[node name="Description" type="Label" parent="Rock" unique_id=1127358802]
+offset_left = -46.999996
+offset_top = -39.0
+offset_right = 95.0
+offset_bottom = 36.0
+scale = Vector2(0.24801256, 0.26397255)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Creates a Rockalanche
+ in both direcitons
+- press 1
+- draw a square"
+
+[node name="Tile007" type="Sprite2D" parent="Rock" unique_id=831058614]
+position = Vector2(-56, -28)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_2aetk")
