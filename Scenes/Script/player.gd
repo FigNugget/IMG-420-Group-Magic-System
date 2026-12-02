@@ -23,6 +23,15 @@ var player_direction: Vector2
 # Scene for footprint instantiation.
 var footprint_scene = preload("res://Scenes/Items/footprint.tscn")
 var fireball_scene = preload("res://Scenes/Characters/fireball.tscn")
+var tornado_scene = preload("res://Scenes/Characters/tornado.tscn")
+var rock_scene = preload("res://Scenes/Characters/rock.tscn")
+
+var fireball_set_icon: Texture2D = preload(
+    "res://Assets/Art/handIcon.png"
+)
+var rock_tornado_set_icon: Texture2D = preload(
+    "res://Assets/Art/staffIcon.png"
+)
 
 @export var coyote_time := 0.62
 var coyote_left := 0.0
@@ -32,6 +41,10 @@ var footprint_container: Node
 # Time accumulator for spacing footprints.
 var time := 0.0
 
+enum SpellSet { FIREBALL, ROCK_TORNADO }
+
+var active_spell_set: SpellSet = SpellSet.FIREBALL
+var spell_set_button: Button
 
 func _ready():
 # Create a container to organize footprints.
@@ -43,6 +56,9 @@ func _ready():
 	print("drawer found: ", drawer)
 	if drawer:
 		drawer.spell_cast.connect(_on_spell_cast)
+		spell_set_button = drawer.get_node("SpellSetButton") as Button
+		spell_set_button.toggled.connect(_on_spell_set_button_toggled)
+		_update_spell_set_button()
 
 func update_coyote_time(delta: float) -> void:
 	if is_on_floor():
@@ -82,16 +98,35 @@ func _physics_process(delta: float) -> void:
 # Direction of the player's movement.
 
 func _process(delta):
-	if Input.is_action_just_pressed("shoot"):
-		var projectile = fireball_scene.instantiate() as Fireball
-		if $AnimatedSprite2D.flip_h:
-			projectile.global_position = fireball_spawn_left.global_position
-			projectile.direction_modifier = -1
+	if Input.is_action_just_pressed("spell_set_fireball"):
+		_set_spell_set(SpellSet.FIREBALL)
+	if Input.is_action_just_pressed("spell_set_rock_tornado"):
+		_set_spell_set(SpellSet.ROCK_TORNADO)
 
-		else:
-			projectile.global_position = fireball_spawn_right.global_position
-		get_tree().current_scene.add_child(projectile)
-		#projectile_container.add_child(projectile)
+	if active_spell_set == SpellSet.FIREBALL:
+		if Input.is_action_just_pressed("shoot"):
+			shoot_fireball()
+	else:
+		if Input.is_action_just_pressed("cast_tornado"):
+			var tornado = tornado_scene.instantiate() as Tornado
+			if $AnimatedSprite2D.flip_h:
+				tornado.global_position = fireball_spawn_left.global_position
+				tornado.direction_modifier = -1
+			else:
+				tornado.global_position = fireball_spawn_right.global_position
+			get_tree().current_scene.add_child(tornado)
+
+		if Input.is_action_just_pressed("cast_rock"):
+			var rock_right = rock_scene.instantiate() as Rock
+			rock_right.global_position = global_position
+			rock_right.direction_modifier = 1
+			get_tree().current_scene.add_child(rock_right)
+
+			var rock_left = rock_scene.instantiate() as Rock
+			rock_left.global_position = global_position
+			rock_left.direction_modifier = -1
+			get_tree().current_scene.add_child(rock_left)
+
 	
 # Only create footprints when moving.
 	if velocity.length() == 0:
@@ -144,10 +179,11 @@ func clean_old_footprints():
 		oldest.queue_free()
 		
 func _on_spell_cast(spell: VisualMouseMovement.Spell) -> void:
-	print("player got spell: ", spell)
-	match spell:
-		VisualMouseMovement.Spell.FIRE:
-			shoot_fireball()
+	if active_spell_set != SpellSet.FIREBALL:
+		return
+
+	if spell == VisualMouseMovement.Spell.FIRE:
+		shoot_fireball()
 			
 func shoot_fireball() -> void:
 	var projectile := fireball_scene.instantiate() as Fireball
@@ -157,3 +193,22 @@ func shoot_fireball() -> void:
 	else:
 		projectile.global_position = fireball_spawn_right.global_position
 	get_tree().current_scene.add_child(projectile)
+	
+func _on_spell_set_button_toggled(button_pressed: bool) -> void:
+	active_spell_set = SpellSet.ROCK_TORNADO if button_pressed else SpellSet.FIREBALL
+	_update_spell_set_button()
+
+
+func _update_spell_set_button() -> void:
+	if spell_set_button == null:
+		return
+
+	var rock_tornado_active := active_spell_set == SpellSet.ROCK_TORNADO
+	spell_set_button.set_pressed_no_signal(rock_tornado_active)
+	spell_set_button.text = ""
+	spell_set_button.icon = rock_tornado_set_icon if rock_tornado_active else fireball_set_icon
+
+
+func _set_spell_set(spell_set: SpellSet) -> void:
+	active_spell_set = spell_set
+	_update_spell_set_button()
