@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dwndkuxpyabcw"]
 
 [ext_resource type="Script" uid="uid://kibd6l65h26" path="res://Scenes/Level/visual_mouse_movement.gd" id="1_5udoj"]
+[ext_resource type="Texture2D" uid="uid://0x4gbjg4ddsm" path="res://Assets/Art/Book/RADL_Book_cropped.png" id="2_28s0u"]
 
 [node name="MouseFeature" type="Node2D" unique_id=1213941087]
 
@@ -36,3 +37,17 @@ offset_right = 229.0
 offset_bottom = 231.0
 scale = Vector2(0.75, 0.75)
 text = "Use Buttons 1 and 2 to cast"
+
+[node name="BookButton" type="Button" parent="MouseTracer/VisualMouseMovement" unique_id=159179509]
+top_level = true
+z_index = 1
+layout_mode = 0
+offset_left = 1085.0
+offset_top = 558.0
+offset_right = 1178.0
+offset_bottom = 694.0
+scale = Vector2(0.6039956, 0.57814157)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_color = Color(0.7666196, 0.76661956, 0.76661956, 1)
+toggle_mode = true
+icon = ExtResource("2_28s0u")
