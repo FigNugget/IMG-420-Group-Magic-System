@@ -47,8 +47,6 @@ position = Vector2(126, 554)
 
 [node name="Fireball" parent="." unique_id=1363063 instance=ExtResource("8_kh5xa")]
 
-[node name="MouseFeature" parent="." unique_id=1213941087 instance=ExtResource("9_2ye4d")]
-
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2102671695]
 script = ExtResource("8_bvo12")
 
@@ -67,6 +65,8 @@ scale = Vector2(0.6039956, 0.57814157)
 theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/icon_hover_color = Color(0.7666196, 0.76661956, 0.76661956, 1)
 icon = ExtResource("5_1giod")
+
+[node name="MouseFeature" parent="." unique_id=1213941087 instance=ExtResource("9_2ye4d")]
 
 [connection signal="body_entered" from="Fireball" to="Mob" method="_on_fireball_body_entered"]
 [connection signal="pressed" from="CanvasLayer/Button" to="CanvasLayer" method="_on_button_pressed"]
