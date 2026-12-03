@@ -153,6 +153,19 @@ position = Vector2(126, 554)
 
 [node name="Fireball" parent="." unique_id=1363063 instance=ExtResource("8_kh5xa")]
 
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2102671695]
+
+[node name="CoinUI" parent="CanvasLayer" unique_id=1923704794 instance=ExtResource("7_7rary")]
+
+[node name="HealthUI" parent="CanvasLayer" unique_id=385231568 instance=ExtResource("8_s3phw")]
+
+[node name="Book" parent="CanvasLayer" unique_id=14198163 instance=ExtResource("9_1giod")]
+visible = false
+position = Vector2(594, 306)
+scale = Vector2(4.0236135, 3.666645)
+
+[node name="MouseFeature" parent="." unique_id=1213941087 instance=ExtResource("9_2ye4d")]
+
 [connection signal="body_entered" from="Fireball" to="Mob" method="_on_fireball_body_entered"]
 =======
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2102671695]

@@ -51,12 +51,32 @@ var footprint_container: Node
 # Time accumulator for spacing footprints.
 var time := 0.0
 
+enum SpellSet { FIREBALL, ROCK_TORNADO }
+
+var book_button: Button
+
+var active_spell_set: SpellSet = SpellSet.FIREBALL
+var spell_set_button: Button
 
 func _ready():
 # Create a container to organize footprints.
 	footprint_container = Node2D.new()
 	footprint_container.name = "FootprintContainer"
 	get_tree().current_scene.add_child.call_deferred(footprint_container)
+	await get_tree().process_frame
+	var drawer := get_tree().get_first_node_in_group("spell_input") as VisualMouseMovement
+	print("drawer found: ", drawer)
+	if drawer:
+		drawer.spell_cast.connect(_on_spell_cast)
+		spell_set_button = drawer.get_node("SpellSetButton") as Button
+		spell_set_button.toggled.connect(_on_spell_set_button_toggled)
+		_update_spell_set_button()
+		book_button = drawer.get_node("BookButton") as Button
+		book_button.toggled.connect(_on_book_button_toggled)
+		
+func _on_book_button_toggled(toggled_on: bool):
+	print("Book button toggled: ", toggled_on)
+	spellbook.visible = toggled_on
 
 func update_coyote_time(delta: float) -> void:
 	if is_on_floor():
