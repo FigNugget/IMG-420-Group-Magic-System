@@ -12,7 +12,7 @@ var player_direction: Vector2
 @export var projectile_prefab: PackedScene
 @onready var fireball_spawn_right: Marker2D = $FireballSpawnR
 @onready var fireball_spawn_left: Marker2D = $FireballSpawnL
-<<<<<<< Updated upstream
+
 @onready var projectile_container: Node = $ProjectileContainer
 =======
 @onready var water_spawn_right: Marker2D = get_node_or_null("WaterBallSpawnR") as Marker2D
