@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://li5yjxy0kayj"]
+
+[ext_resource type="Script" uid="uid://da7vfy3m1bst0" path="res://Scenes/Script/waterball.gd" id="1_jra27"]
+[ext_resource type="Texture2D" uid="uid://1bwo5xuicybk" path="res://Assets/Art/Foozle_2DE0001_Pixel_Magic_Effects/Foozle_2DE0001_Pixel_Magic_Effects/Water/001.png" id="2_uf8w5"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_17jnq"]
+radius = 18.027756
+
+[node name="WaterBall" type="Area2D" unique_id=1363063]
+script = ExtResource("1_jra27")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1269411392]
+position = Vector2(-16, 0)
+texture = ExtResource("2_uf8w5")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=103152167]
+shape = SubResource("CircleShape2D_17jnq")
