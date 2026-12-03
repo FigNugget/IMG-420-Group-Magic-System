@@ -2,61 +2,152 @@
 
 [ext_resource type="Script" uid="uid://d3hru0pc2e4a" path="res://Scenes/Script/main_level.gd" id="1_bvo12"]
 [ext_resource type="Texture2D" uid="uid://26wdxaiuc2f7" path="res://Assets/Art/BG_04.png" id="2_vkpeg"]
+[ext_resource type="Texture2D" uid="uid://b8ahhd8pbyt0j" path="res://Assets/Art/assetpackBackgrounds/forest/forest_mountain.png" id="4_s8sdx"]
 [ext_resource type="PackedScene" uid="uid://dvxcx81uqv5fe" path="res://Scenes/UI/coin_ui.tscn" id="7_7rary"]
 [ext_resource type="PackedScene" uid="uid://blbvqvwu7i8x0" path="res://Scenes/Characters/player_char.tscn" id="7_74wln"]
-[ext_resource type="PackedScene" uid="uid://bb8v4fii6de45" path="res://Scenes/Characters/fireball.tscn" id="8_kh5xa"]
 [ext_resource type="PackedScene" uid="uid://cdlfggytovudj" path="res://Scenes/UI/health_ui.tscn" id="8_s3phw"]
 [ext_resource type="PackedScene" uid="uid://cm5s3io781tfp" path="res://Scenes/Items/Book.tscn" id="9_1giod"]
 [ext_resource type="PackedScene" uid="uid://dwndkuxpyabcw" path="res://Scenes/Level/MouseFeature.tscn" id="9_2ye4d"]
+[ext_resource type="Texture2D" uid="uid://sqh8by2auk67" path="res://Assets/Art/assetpackBackgrounds/forest/Hills Layer 05 floor1.png" id="9_7rary"]
 [ext_resource type="PackedScene" uid="uid://bpe0f1jb3m826" path="res://Scenes/Characters/mob2.tscn" id="9_8bj3x"]
+[ext_resource type="Texture2D" uid="uid://c4r6krf18gqia" path="res://Assets/Art/assetpackBackgrounds/forest/forest_sky.png" id="10_n03l5"]
+[ext_resource type="Texture2D" uid="uid://dwbbpqunoyqsg" path="res://Assets/Art/assetpackBackgrounds/forest/forest_back.png" id="10_vkpeg"]
 [ext_resource type="PackedScene" uid="uid://b14j8w5uho1sa" path="res://Scenes/Items/coin.tscn" id="11_m23wj"]
+[ext_resource type="Texture2D" uid="uid://cq0ba52knef4q" path="res://Assets/Art/assetpackBackgrounds/forest/forest_long.png" id="11_ye8hn"]
+[ext_resource type="Texture2D" uid="uid://de2jom1rtt703" path="res://Assets/Art/assetpackBackgrounds/forest/forest_mid.png" id="12_n03l5"]
+[ext_resource type="Texture2D" uid="uid://drjfpieevi0ry" path="res://Assets/Art/assetpackBackgrounds/forest/forest_short.png" id="14_s8sdx"]
+[ext_resource type="Texture2D" uid="uid://b5m5shhpoh38s" path="res://Assets/Art/assetpackBackgrounds/forest/Hills Layer 05 floor2.png" id="17_s3phw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_17jnq"]
-size = Vector2(1366, 66)
+size = Vector2(4833, 66)
 
-[node name="mainLevel" type="Node2D" unique_id=1532658576]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_111k2"]
+size = Vector2(20, 44.75)
+
+[node name="mainLevel" type="Node2D" unique_id=187672557]
 script = ExtResource("1_bvo12")
 
-[node name="Bg04" type="Sprite2D" parent="." unique_id=45785380]
-position = Vector2(626, 319)
+[node name="background(old)" type="Sprite2D" parent="." unique_id=249789073]
+visible = false
+position = Vector2(626, 318)
 scale = Vector2(0.87999916, 0.87999916)
 texture = ExtResource("2_vkpeg")
 
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=277030980]
+[node name="background" type="Node2D" parent="." unique_id=387525919]
+position = Vector2(-2, 343)
+scale = Vector2(0.28000063, 0.28000063)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=489081602]
+[node name="Parallax2D_SKY" type="Parallax2D" parent="background" unique_id=1428055205]
+scroll_scale = Vector2(0.1, 0.1)
+repeat_size = Vector2(3800, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="background/Parallax2D_SKY" unique_id=473825023]
+scale = Vector2(2, 2)
+texture = ExtResource("10_n03l5")
+
+[node name="Parallax2D_MOUNTAIN" type="Parallax2D" parent="background" unique_id=1575736491]
+scale = Vector2(0.9999999, 0.9999999)
+scroll_scale = Vector2(0.2, 0.2)
+repeat_size = Vector2(3800, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="background/Parallax2D_MOUNTAIN" unique_id=473841727]
+texture = ExtResource("4_s8sdx")
+
+[node name="Parallax2D_BACK" type="Parallax2D" parent="background" unique_id=1490211296]
+scroll_scale = Vector2(0.3, 0.3)
+repeat_size = Vector2(3800, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="background/Parallax2D_BACK" unique_id=888617807]
+texture = ExtResource("10_vkpeg")
+
+[node name="Parallax2D_LONG" type="Parallax2D" parent="background" unique_id=2061694654]
+scroll_scale = Vector2(0.5, 0.5)
+repeat_size = Vector2(3800, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="background/Parallax2D_LONG" unique_id=301979929]
+texture = ExtResource("11_ye8hn")
+
+[node name="Parallax2D_MID" type="Parallax2D" parent="background" unique_id=385845508]
+scroll_scale = Vector2(0.6, 0.6)
+repeat_size = Vector2(3800, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="background/Parallax2D_MID" unique_id=178657348]
+texture = ExtResource("12_n03l5")
+
+[node name="Parallax2D_SHORT" type="Parallax2D" parent="background" unique_id=1203398318]
+scroll_scale = Vector2(0.8, 0.8)
+repeat_size = Vector2(3800, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="background/Parallax2D_SHORT" unique_id=727107767]
+texture = ExtResource("14_s8sdx")
+
+[node name="Parallax2D_FLOOR_BACK" type="Parallax2D" parent="background" unique_id=410477186]
+scroll_scale = Vector2(0.8, 0.8)
+scroll_offset = Vector2(0, 32.142784)
+repeat_size = Vector2(3584, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="background/Parallax2D_FLOOR_BACK" unique_id=519071330]
+scale = Vector2(7, 7)
+texture = ExtResource("9_7rary")
+
+[node name="Parallax2D_FLOOR_FRONT" type="Parallax2D" parent="background" unique_id=2106987851]
+scroll_scale = Vector2(0.8, 0.8)
+scroll_offset = Vector2(0, 32.142784)
+repeat_size = Vector2(3584, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="background/Parallax2D_FLOOR_FRONT" unique_id=1549030169]
+scale = Vector2(7, 7)
+texture = ExtResource("17_s3phw")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=67749393]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1332881819]
 z_index = 1
-position = Vector2(628, 628)
+position = Vector2(890.5, 628)
 shape = SubResource("RectangleShape2D_17jnq")
 
-[node name="Mob" parent="." unique_id=450592903 instance=ExtResource("9_8bj3x")]
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D" unique_id=823880631]
+position = Vector2(2213, 560)
+scale = Vector2(4, 4)
+shape = SubResource("RectangleShape2D_111k2")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D" unique_id=907143747]
+position = Vector2(-1322, 510.5)
+scale = Vector2(4, 4)
+shape = SubResource("RectangleShape2D_111k2")
+
+[node name="Mob" parent="." unique_id=392104642 instance=ExtResource("9_8bj3x")]
 position = Vector2(670, 557)
 scale = Vector2(2, 2)
 
-[node name="coin" parent="." unique_id=1451490080 instance=ExtResource("11_m23wj")]
-position = Vector2(296, 0)
+[node name="coin" parent="." unique_id=127329489 instance=ExtResource("11_m23wj")]
+position = Vector2(295, 0)
 
-[node name="coin2" parent="." unique_id=1809730776 instance=ExtResource("11_m23wj")]
+[node name="coin2" parent="." unique_id=190729102 instance=ExtResource("11_m23wj")]
 position = Vector2(337.00003, 0)
 
-[node name="PlayerChar" parent="." unique_id=1890802440 instance=ExtResource("7_74wln")]
+[node name="PlayerChar" parent="." unique_id=1893915113 instance=ExtResource("7_74wln")]
 position = Vector2(126, 554)
 
-[node name="ProjectileContainer" type="Node2D" parent="." unique_id=560317461]
+[node name="ProjectileContainer" type="Node2D" parent="." unique_id=883156104]
 
-[node name="Fireball" parent="." unique_id=1363063 instance=ExtResource("8_kh5xa")]
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1767449536]
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2102671695]
+[node name="CoinUI" parent="CanvasLayer" unique_id=1134949359 instance=ExtResource("7_7rary")]
 
-[node name="CoinUI" parent="CanvasLayer" unique_id=1923704794 instance=ExtResource("7_7rary")]
+[node name="HealthUI" parent="CanvasLayer" unique_id=947655059 instance=ExtResource("8_s3phw")]
 
-[node name="HealthUI" parent="CanvasLayer" unique_id=385231568 instance=ExtResource("8_s3phw")]
-
-[node name="Book" parent="CanvasLayer" unique_id=14198163 instance=ExtResource("9_1giod")]
+[node name="Book" parent="CanvasLayer" unique_id=857475308 instance=ExtResource("9_1giod")]
 visible = false
 position = Vector2(594, 306)
 scale = Vector2(4.0236135, 3.666645)
 
-[node name="MouseFeature" parent="." unique_id=1213941087 instance=ExtResource("9_2ye4d")]
-
-[connection signal="body_entered" from="Fireball" to="Mob" method="_on_fireball_body_entered"]
+[node name="MouseFeature" parent="." unique_id=1229234661 instance=ExtResource("9_2ye4d")]

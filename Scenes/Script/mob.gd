@@ -3,9 +3,9 @@ extends CharacterBody2D
 @onready var player_node: CharacterBody2D = get_parent().get_node("PlayerChar")
 @onready var texture_progress_bar: TextureProgressBar = $TextureProgressBar
 
-@export var health: int = 3
+@export var health: int = 5
 
-var speed: float = 35
+var speed: float = 55
 var gravity = 15
 
 #@export_range(-1,1) var dir: int = 1
