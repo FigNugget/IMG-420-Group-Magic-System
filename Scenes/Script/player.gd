@@ -14,11 +14,9 @@ var player_direction: Vector2
 @onready var fireball_spawn_left: Marker2D = $FireballSpawnL
 
 @onready var projectile_container: Node = $ProjectileContainer
-=======
 @onready var water_spawn_right: Marker2D = get_node_or_null("WaterBallSpawnR") as Marker2D
 @onready var water_spawn_left: Marker2D = get_node_or_null("WaterBallSpawnL") as Marker2D
 @onready var spellbook: Node2D = get_parent().get_node("CanvasLayer").get_node("Book")
->>>>>>> Stashed changes
 
 # Maximum number of footprints allowed.
 @export var max_footprints := 10
@@ -29,8 +27,6 @@ var player_direction: Vector2
 # Scene for footprint instantiation.
 var footprint_scene = preload("res://Scenes/Items/footprint.tscn")
 var fireball_scene = preload("res://Scenes/Characters/fireball.tscn")
-<<<<<<< Updated upstream
-=======
 var water_scene = preload("res://Scenes/Characters/water.tscn")
 var tornado_scene = preload("res://Scenes/Characters/tornado.tscn")
 var rock_scene = preload("res://Scenes/Characters/rock.tscn")
@@ -41,7 +37,6 @@ var fireball_set_icon: Texture2D = preload(
 var rock_tornado_set_icon: Texture2D = preload(
     "res://Assets/Art/staffIcon.png"
 )
->>>>>>> Stashed changes
 
 @export var coyote_time := 0.62
 var coyote_left := 0.0
@@ -116,18 +111,6 @@ func _physics_process(delta: float) -> void:
 # Direction of the player's movement.
 
 func _process(delta):
-<<<<<<< Updated upstream
-	if Input.is_action_just_pressed("shoot"):
-		var projectile = fireball_scene.instantiate() as Fireball
-		if $AnimatedSprite2D.flip_h:
-			projectile.global_position = fireball_spawn_left.global_position
-			projectile.direction_modifier = -1
-=======
-	if Input.is_action_just_pressed("spell_set_fireball"):
-		_set_spell_set(SpellSet.FIREBALL)
-	if Input.is_action_just_pressed("spell_set_rock_tornado"):
-		_set_spell_set(SpellSet.ROCK_TORNADO)
-
 	if active_spell_set == SpellSet.FIREBALL:
 		if Input.is_action_just_pressed("cast_fireball"):
 			cast_fireball()
@@ -140,12 +123,7 @@ func _process(delta):
 
 		if Input.is_action_just_pressed("cast_rock"):
 			castRocks()
->>>>>>> Stashed changes
 
-		else:
-			projectile.global_position = fireball_spawn_right.global_position
-		get_tree().current_scene.add_child(projectile)
-		#projectile_container.add_child(projectile)
 	
 # Only create footprints when moving.
 	if velocity.length() == 0:
@@ -196,8 +174,6 @@ func clean_old_footprints():
 	if footprint_container.get_child_count() > max_footprints:
 		var oldest = footprint_container.get_children()[0]
 		oldest.queue_free()
-<<<<<<< Updated upstream
-=======
 		
 func _on_spell_cast(spell: VisualMouseMovement.Spell) -> void:
 	if active_spell_set != SpellSet.FIREBALL:
@@ -210,6 +186,9 @@ func _on_spell_cast(spell: VisualMouseMovement.Spell) -> void:
 	else:
 		if spell == VisualMouseMovement.Spell.FIRE:
 			cast_fireball()
+			return
+		if spell == VisualMouseMovement.Spell.WATER:
+			cast_water()
 			return
 			
 	
@@ -284,4 +263,3 @@ func _update_spell_set_button() -> void:
 func _set_spell_set(spell_set: SpellSet) -> void:
 	active_spell_set = spell_set
 	_update_spell_set_button()
->>>>>>> Stashed changes
