@@ -111,6 +111,11 @@ func _physics_process(delta: float) -> void:
 # Direction of the player's movement.
 
 func _process(delta):
+	if Input.is_action_just_pressed("spell_set_fireball"):
+		_set_spell_set(SpellSet.FIREBALL)
+	if Input.is_action_just_pressed("spell_set_rock_tornado"):
+		_set_spell_set(SpellSet.ROCK_TORNADO)
+
 	if active_spell_set == SpellSet.FIREBALL:
 		if Input.is_action_just_pressed("cast_fireball"):
 			cast_fireball()
@@ -186,9 +191,6 @@ func _on_spell_cast(spell: VisualMouseMovement.Spell) -> void:
 	else:
 		if spell == VisualMouseMovement.Spell.FIRE:
 			cast_fireball()
-			return
-		if spell == VisualMouseMovement.Spell.WATER:
-			cast_water()
 			return
 			
 	
