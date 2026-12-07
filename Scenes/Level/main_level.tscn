@@ -128,13 +128,21 @@ shape = SubResource("RectangleShape2D_111k2")
 position = Vector2(670, 557)
 scale = Vector2(2, 2)
 
+[node name="Mob2" parent="." unique_id=450592903 instance=ExtResource("9_8bj3x")]
+position = Vector2(817, 557)
+scale = Vector2(2, 2)
+
+[node name="Mob3" parent="." unique_id=1517090508 instance=ExtResource("9_8bj3x")]
+position = Vector2(-216, 557)
+scale = Vector2(2, 2)
+
 [node name="coin" parent="." unique_id=127329489 instance=ExtResource("11_m23wj")]
 position = Vector2(295, 0)
 
 [node name="coin2" parent="." unique_id=190729102 instance=ExtResource("11_m23wj")]
 position = Vector2(337.00003, 0)
 
-[node name="PlayerChar" parent="." unique_id=1893915113 instance=ExtResource("7_74wln")]
+[node name="PlayerChar" parent="." unique_id=1893915113 groups=["player"] instance=ExtResource("7_74wln")]
 position = Vector2(126, 554)
 
 [node name="ProjectileContainer" type="Node2D" parent="." unique_id=883156104]
