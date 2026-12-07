@@ -8,6 +8,7 @@ radius = 33.06055
 
 [node name="Fireball" type="Area2D" unique_id=1363063]
 script = ExtResource("1_ukkqq")
+move_speed = null
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1269411392]
 texture = ExtResource("1_oaycv")

@@ -111,6 +111,5 @@ shape = SubResource("CircleShape2D_17jnq")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1707973213]
 libraries/ = SubResource("AnimationLibrary_h2p6v")
-autoplay = &"coin_float"
 
 [connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]

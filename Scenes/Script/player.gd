@@ -12,7 +12,11 @@ var player_direction: Vector2
 @export var projectile_prefab: PackedScene
 @onready var fireball_spawn_right: Marker2D = $FireballSpawnR
 @onready var fireball_spawn_left: Marker2D = $FireballSpawnL
+
 @onready var projectile_container: Node = $ProjectileContainer
+@onready var water_spawn_right: Marker2D = get_node_or_null("WaterBallSpawnR") as Marker2D
+@onready var water_spawn_left: Marker2D = get_node_or_null("WaterBallSpawnL") as Marker2D
+@onready var spellbook: Node2D = get_parent().get_node("CanvasLayer").get_node("Book")
 
 # Maximum number of footprints allowed.
 @export var max_footprints := 10
@@ -23,6 +27,7 @@ var player_direction: Vector2
 # Scene for footprint instantiation.
 var footprint_scene = preload("res://Scenes/Items/footprint.tscn")
 var fireball_scene = preload("res://Scenes/Characters/fireball.tscn")
+var water_scene = preload("res://Scenes/Characters/water.tscn")
 var tornado_scene = preload("res://Scenes/Characters/tornado.tscn")
 var rock_scene = preload("res://Scenes/Characters/rock.tscn")
 
@@ -43,6 +48,8 @@ var time := 0.0
 
 enum SpellSet { FIREBALL, ROCK_TORNADO }
 
+var book_button: Button
+
 var active_spell_set: SpellSet = SpellSet.FIREBALL
 var spell_set_button: Button
 
@@ -59,6 +66,12 @@ func _ready():
 		spell_set_button = drawer.get_node("SpellSetButton") as Button
 		spell_set_button.toggled.connect(_on_spell_set_button_toggled)
 		_update_spell_set_button()
+		book_button = drawer.get_node("BookButton") as Button
+		book_button.toggled.connect(_on_book_button_toggled)
+		
+func _on_book_button_toggled(toggled_on: bool):
+	print("Book button toggled: ", toggled_on)
+	spellbook.visible = toggled_on
 
 func update_coyote_time(delta: float) -> void:
 	if is_on_floor():
@@ -104,28 +117,17 @@ func _process(delta):
 		_set_spell_set(SpellSet.ROCK_TORNADO)
 
 	if active_spell_set == SpellSet.FIREBALL:
-		if Input.is_action_just_pressed("shoot"):
-			shoot_fireball()
+		if Input.is_action_just_pressed("cast_fireball"):
+			cast_fireball()
+			
+		if Input.is_action_just_pressed("cast_water"):
+			cast_water()
 	else:
 		if Input.is_action_just_pressed("cast_tornado"):
-			var tornado = tornado_scene.instantiate() as Tornado
-			if $AnimatedSprite2D.flip_h:
-				tornado.global_position = fireball_spawn_left.global_position
-				tornado.direction_modifier = -1
-			else:
-				tornado.global_position = fireball_spawn_right.global_position
-			get_tree().current_scene.add_child(tornado)
+			castTornado()
 
 		if Input.is_action_just_pressed("cast_rock"):
-			var rock_right = rock_scene.instantiate() as Rock
-			rock_right.global_position = global_position
-			rock_right.direction_modifier = 1
-			get_tree().current_scene.add_child(rock_right)
-
-			var rock_left = rock_scene.instantiate() as Rock
-			rock_left.global_position = global_position
-			rock_left.direction_modifier = -1
-			get_tree().current_scene.add_child(rock_left)
+			castRocks()
 
 	
 # Only create footprints when moving.
@@ -180,12 +182,21 @@ func clean_old_footprints():
 		
 func _on_spell_cast(spell: VisualMouseMovement.Spell) -> void:
 	if active_spell_set != SpellSet.FIREBALL:
-		return
-
-	if spell == VisualMouseMovement.Spell.FIRE:
-		shoot_fireball()
+		if spell == VisualMouseMovement.Spell.EARTH:
+			castRocks()
+			return
+		elif spell == VisualMouseMovement.Spell.AIR:
+			castTornado()
+			return
+	else:
+		if spell == VisualMouseMovement.Spell.FIRE:
+			cast_fireball()
+			return
 			
-func shoot_fireball() -> void:
+	
+		
+			
+func cast_fireball() -> void:
 	var projectile := fireball_scene.instantiate() as Fireball
 	if $AnimatedSprite2D.flip_h:
 		projectile.global_position = fireball_spawn_left.global_position
@@ -193,6 +204,48 @@ func shoot_fireball() -> void:
 	else:
 		projectile.global_position = fireball_spawn_right.global_position
 	get_tree().current_scene.add_child(projectile)
+	
+func cast_water() -> void:
+	var projectile := water_scene.instantiate() as WaterBall
+	if projectile == null:
+		push_error("Failed to instantiate water scene")
+		return
+
+	if $AnimatedSprite2D.flip_h:
+		projectile.global_position = (
+			water_spawn_left.global_position
+			if water_spawn_left != null
+			else fireball_spawn_left.global_position
+		)
+		projectile.direction_modifier = -1
+	else:
+		projectile.global_position = (
+			water_spawn_right.global_position
+			if water_spawn_right != null
+			else fireball_spawn_right.global_position
+		)
+
+	get_tree().current_scene.add_child(projectile)
+	
+func castTornado() -> void:
+	var tornado = tornado_scene.instantiate() as Tornado
+	if $AnimatedSprite2D.flip_h:
+		tornado.global_position = fireball_spawn_left.global_position
+		tornado.direction_modifier = -1
+	else:
+		tornado.global_position = fireball_spawn_right.global_position
+	get_tree().current_scene.add_child(tornado)
+	
+func castRocks() -> void:
+	var rock_right = rock_scene.instantiate() as Rock
+	rock_right.global_position = global_position
+	rock_right.direction_modifier = 1
+	get_tree().current_scene.add_child(rock_right)
+
+	var rock_left = rock_scene.instantiate() as Rock
+	rock_left.global_position = global_position
+	rock_left.direction_modifier = -1
+	get_tree().current_scene.add_child(rock_left)
 	
 func _on_spell_set_button_toggled(button_pressed: bool) -> void:
 	active_spell_set = SpellSet.ROCK_TORNADO if button_pressed else SpellSet.FIREBALL
