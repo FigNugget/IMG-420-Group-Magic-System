@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://bjpbmeanyt5ie"]
+
+[ext_resource type="Script" uid="uid://cu06s6n4d6n7u" path="res://Scenes/Script/title.gd" id="1_cctdm"]
+[ext_resource type="Texture2D" uid="uid://bj71nfgmxioub" path="res://Assets/Art/BG_01.png" id="2_6q346"]
+
+[node name="Control" type="Control" unique_id=277628598]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cctdm")
+metadata/_edit_lock_ = true
+
+[node name="Bg01" type="Sprite2D" parent="." unique_id=687687210]
+position = Vector2(614, 330)
+texture = ExtResource("2_6q346")
+metadata/_edit_lock_ = true
+
+[node name="Label" type="Label" parent="." unique_id=2111610797]
+layout_mode = 0
+offset_left = 386.0
+offset_top = 61.0
+offset_right = 898.0
+offset_bottom = 198.0
+theme_override_font_sizes/font_size = 100
+text = "You Won!!!"

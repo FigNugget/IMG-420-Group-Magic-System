@@ -13,7 +13,6 @@ var player_direction: Vector2
 @onready var fireball_spawn_right: Marker2D = $FireballSpawnR
 @onready var fireball_spawn_left: Marker2D = $FireballSpawnL
 
-@onready var projectile_container: Node = $ProjectileContainer
 @onready var water_spawn_right: Marker2D = get_node_or_null("WaterBallSpawnR") as Marker2D
 @onready var water_spawn_left: Marker2D = get_node_or_null("WaterBallSpawnL") as Marker2D
 @onready var spellbook: Node2D = get_parent().get_node("CanvasLayer").get_node("Book")
@@ -68,6 +67,7 @@ func _ready():
 		_update_spell_set_button()
 		book_button = drawer.get_node("BookButton") as Button
 		book_button.toggled.connect(_on_book_button_toggled)
+	add_to_group("player")
 		
 func _on_book_button_toggled(toggled_on: bool):
 	print("Book button toggled: ", toggled_on)
@@ -111,10 +111,10 @@ func _physics_process(delta: float) -> void:
 # Direction of the player's movement.
 
 func _process(delta):
-	if Input.is_action_just_pressed("spell_set_fireball"):
-		_set_spell_set(SpellSet.FIREBALL)
-	if Input.is_action_just_pressed("spell_set_rock_tornado"):
-		_set_spell_set(SpellSet.ROCK_TORNADO)
+	#if Input.is_action_just_pressed("spell_set_fireball"):
+		#_set_spell_set(SpellSet.FIREBALL)
+	#if Input.is_action_just_pressed("spell_set_rock_tornado"):
+		#_set_spell_set(SpellSet.ROCK_TORNADO)
 
 	if active_spell_set == SpellSet.FIREBALL:
 		if Input.is_action_just_pressed("cast_fireball"):
@@ -191,6 +191,9 @@ func _on_spell_cast(spell: VisualMouseMovement.Spell) -> void:
 	else:
 		if spell == VisualMouseMovement.Spell.FIRE:
 			cast_fireball()
+			return
+		if spell == VisualMouseMovement.Spell.WATER:
+			cast_water()
 			return
 			
 	
